@@ -56,6 +56,7 @@ adjustment with XeLaTeX and LuaLaTeX using an isolated temporary
 | `inline-digits.tex`, `check-inline-digits.py` | Check physical digit positions and direction state in nested blocks and TikZ nodes |
 | `listings-direction.tex` | Listing captions, titles, and code in an RTL block |
 | `check-listings.py` | Check code order and caption state with all engines and package load orders |
+| `check-logo-scaling.py` | Check engine logo dimensions at several font sizes and graphics styles on all three engines |
 | `check-bidi-engines.py` | Check bidi-specific column order and numbering on all engines |
 | `check-pdftex-footnote-links.py` | Check pdfTeX footnote links and package load order |
 | `check-xetex-hyperref.py` | Check XeTeX footnote links and both hyperref load orders |

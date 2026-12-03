@@ -26,7 +26,7 @@
 
 \NeedsTeXFormat{LaTeX2e}[2020-10-01]
 \ProvidesPackage{babelbidi-logos}
-[2026/11/27 v1.0.0 Standalone engine logos for BabelBidi]
+[2026/12/04 v1.0.1 Standalone engine logos for BabelBidi]
 
 \RequirePackage{iftex}
 \RequirePackage{xspace}
@@ -205,7 +205,8 @@
     % by every font family (for example, TeX Gyre Termes).
     \def\bbd@logo@lua@ua{%
         \begingroup
-        \scriptsize
+        \fontsize{\dimexpr\f@size pt*7/10\relax}%
+            {\dimexpr\f@size pt*7/10\relax}\selectfont
         \setbox\z@=\hbox{%
             \scalebox{1.7}[-1.2]{%
                 {\mdseries U}%
@@ -248,7 +249,8 @@
             P%
             \kern-.25em
             \raise-.18ex\hbox{%
-                \scriptsize
+                \fontsize{\dimexpr\f@size pt*7/10\relax}%
+                    {\dimexpr\f@size pt*7/10\relax}\selectfont
                 \reflectbox{D}%
                 \kern-.06em
                 f%
@@ -283,7 +285,8 @@
             L%
             \kern-.1em
             \raise.28ex\hbox{%
-                \scriptsize Ua%
+                \fontsize{\dimexpr\f@size pt*7/10\relax}%
+                    {\dimexpr\f@size pt*7/10\relax}\selectfont Ua%
             }%
             \kern#1em
             #2%
@@ -297,7 +300,8 @@
             P%
             \kern-.12em
             \raise-.42ex\hbox{%
-                \scriptsize Df%
+                \fontsize{\dimexpr\f@size pt*7/10\relax}%
+                    {\dimexpr\f@size pt*7/10\relax}\selectfont Df%
             }%
             \kern#1%
             #2%
