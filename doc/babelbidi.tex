@@ -1740,8 +1740,8 @@ Ligatures=TeX
         \item
         \textsf{minted}:
         Register the options described in Section~\ref{sec:minted} for
-        both Latin and non-Latin main scripts. Additional display wrappers
-        are installed for non-Latin main scripts.
+        both Latin and non-Latin main scripts. The display adjustments
+        preserve the normal vertical spacing of \textsf{minted}.
         For \cmd{\inputminted}, the temporary code-language
         switch does not write Babel language changes to the auxiliary file.
 
@@ -1938,10 +1938,9 @@ Ligatures=TeX
     \label{sec:minted-layout}
 
     Inside \texttt{minted} environments, line numbers use Latin digits.
-    With \LuaLaTeX, frame lines and padding receive LTR geometry
-    adjustments. For a non-Latin main script, the additional \LuaLaTeX
-    display wrapper uses a minipage. Such wrapped displays cannot break
-    across pages; keep this in mind for long listings.
+    Frame lines and padding are adjusted independently of the text
+    direction. Displayed \texttt{minted} environments retain their
+    normal ability to break across pages.
 
     \Needspace{15\baselineskip}
     \section{Limitations and Compatibility}

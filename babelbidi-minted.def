@@ -23,7 +23,7 @@
 % The current maintainer of this work is Amer Amikhteh.
 
 \ProvidesFile{babelbidi-minted.def}%
-[2026/11/27 v0.5.0 Minted patches for BabelBidi]
+[2026/12/03 v0.5.1 Minted patches for BabelBidi]
 
 \makeatletter
 
@@ -78,6 +78,7 @@
     \cs_set_eq:NN \FancyVerbFormatText \bbd_minted_line:n
 }
 \cs_new_eq:NN \bbd@minted@setupunicode \bbd_minted_setup_line:
+\cs_new_eq:NN \bbd@minted@iflangsame \str_if_eq:eeTF
 \ExplSyntaxOff
 
 % ==========================================================================
@@ -85,6 +86,40 @@
 % ==========================================================================
 
 \newif\ifbbd@minted@chardir@active
+\newif\ifbbd@minted@rtlframe
+\newif\ifbbd@minted@display
+\def\bbd@minted@innerdirection{%
+    \ifcsname bbd@minted@boxdirection\endcsname
+        \ifnum\bbd@minted@boxdirection=1\relax
+            \bbd@minted@rtlframetrue
+        \else
+            \bbd@minted@rtlframefalse
+        \fi
+    \else
+        \bbd@minted@currentdirection
+    \fi}
+\def\bbd@minted@currentdirection{%
+    \if@RTL\bbd@minted@rtlframetrue\else\bbd@minted@rtlframefalse\fi}
+\def\bbd@minted@outerdirection{%
+    \if@RTLmain\bbd@minted@rtlframetrue\else\bbd@minted@rtlframefalse\fi}
+\def\bbd@minted@luaframe{%
+    \patchcmd\FV@SingleFrameLine{\hbox to\z@}{\hbox dir TLT to\z@}{}%
+    {\PackageWarning{babelbidi}{Could not set minted frame direction}}%
+    \patchcmd\FV@SingleFrameSep{\hbox to \z@}{\hbox dir TLT to \z@}{}%
+    {\PackageWarning{babelbidi}{Could not set minted padding direction}}%
+    \ifnum\directlua{local inner=false; for i=0,tex.nest.ptr do if tex.nest[i].mode == -1 then inner=true end end; tex.sprint(inner and 1 or 0)}=1\relax
+        \bbd@minted@innerdirection
+    \else
+        \bbd@minted@outerdirection
+    \fi
+    \ifbbd@minted@rtlframe
+        \patchcmd\FV@SingleFrameLine
+        {\kern\leftmargin}{\kern-\linewidth}{}%
+        {\PackageWarning{babelbidi}{Could not adapt minted frame lines}}%
+        \patchcmd\FV@SingleFrameSep
+        {\kern\leftmargin}{\kern-\linewidth}{}%
+        {\PackageWarning{babelbidi}{Could not adapt minted frame padding}}%
+    \fi}
 \bbd@minted@chardir@activefalse
 
 \def\bbd@minted@setchardir#1#2{%
@@ -113,6 +148,7 @@
         \ifx\bbd@minted@chardir\@empty
         \else
             \ifLuaTeX
+                \ifbbd@minted@display\ifvmode\else\par\fi\fi
                 \global\bbd@minted@chardir@activetrue
                 \@for\bbd@minted@pair:=\bbd@minted@chardir\do{%
                     \expandafter\bbd@minted@setchardir
@@ -160,10 +196,11 @@
         \mintedtexoptvalueof{textlang}%
     }%
     \ifx\bbd@minted@textlang\@empty
-        \selectlanguage{\bbd@main@code}%
-    \else
-        \selectlanguage{\bbd@minted@textlang}%
+        \edef\bbd@minted@textlang{\bbd@main@code}%
     \fi
+    \edef\bbd@minted@currentlang{\languagename}%
+    \bbd@minted@iflangsame{\bbd@minted@textlang}{\bbd@minted@currentlang}{}%
+    {\selectlanguage{\bbd@minted@textlang}}%
 }
 
 \def\bbd@minted@applytextdir{%
@@ -241,9 +278,24 @@
 
     \AddToHook{cmd/minted@usefvopts/after}%
     [babelbidi/minted/options]{%
+        \ifLuaTeX
+            \ifbool{minted@isinline}{}{\bbd@minted@luaframe}%
+        \fi
         \bbd@minted@applytextlang
         \bbd@minted@applytextdir
         \bbd@minted@applychardir
+        \ifXeTeX
+            \ifbool{minted@isinline}{}{%
+                \pretocmd\FV@SingleFrameLine{\begingroup\setLR}{}%
+                {\PackageWarning{babelbidi}{Could not adapt minted frame lines}}%
+                \apptocmd\FV@SingleFrameLine{\endgroup}{}%
+                {\PackageWarning{babelbidi}{Could not adapt minted frame lines}}%
+                \pretocmd\FV@SingleFrameSep{\begingroup\setLR}{}%
+                {\PackageWarning{babelbidi}{Could not adapt minted frame padding}}%
+                \apptocmd\FV@SingleFrameSep{\endgroup}{}%
+                {\PackageWarning{babelbidi}{Could not adapt minted frame padding}}%
+            }%
+        \fi
     }%
 
     \AddToHook{env/minted/after}%
@@ -262,25 +314,11 @@
     }%
 
     \ifLuaTeX
-        \AddToHook{env/minted/begin}%
-        [babelbidi/minted/frame]{%
-            \patchcmd\FV@SingleFrameLine
-            {\hbox to\z@}%
-            {\hbox dir TLT to\z@}%
-            {}%
-            {%
-                \PackageWarning{babelbidi}%
-                {Could not patch minted frame lines}%
-            }%
-
-            \patchcmd\FV@SingleFrameSep
-            {\hbox to \z@}%
-            {\hbox dir TLT to \z@}%
-            {}%
-            {%
-                \PackageWarning{babelbidi}%
-                {Could not patch minted frame padding}%
-            }%
+        \AddToHook{env/minipage/begin}[babelbidi/minted/direction]{%
+            \edef\bbd@minted@boxdirection{\the\bodydirection}%
+        }%
+        \AddToHook{env/minted/begin}[babelbidi/minted/frame]{%
+            \bbd@minted@displaytrue
         }%
     \fi
 }% End of package/minted/after.

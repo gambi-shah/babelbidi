@@ -23,7 +23,7 @@
 % The current maintainer of this work is Amer Amikhteh.
 
 \ProvidesFile{babelbidi-code.def}
-[2026/11/13 v0.4.1 Code support for Babelbidi]
+[2026/12/03 v0.4.2 Code support for Babelbidi]
 
 \makeatletter
 
@@ -137,21 +137,11 @@
     }
 
     \AddToHook{env/minted/before}{%
-        \par
-        \begin{otherlanguage}{\bbd@main@code}%
-        \ifLuaTeX
-            \begin{center}
-            \begin{minipage}{\linewidth}%
-        \fi
+        \begingroup
+        \let\babel@aux\@gobbletwo
     }
 
-    \AddToHook{env/minted/after}{%
-        \ifLuaTeX
-            \end{minipage}%
-            \end{center}
-        \fi
-        \end{otherlanguage}%
-    }
+    \AddToHook{env/minted/after}{\endgroup}
 }{}
 
 \makeatother

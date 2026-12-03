@@ -46,6 +46,7 @@ adjustment with XeLaTeX and LuaLaTeX using an isolated temporary
 | `margin-paragraphs.tex`, `check-margin-paragraphs.py` | Check XeTeX multi-paragraph notes on both margins |
 | `check-footnote-modes.py` | Check LuaLaTeX and pdfLaTeX footnote modes and rule selectors |
 | `check-minted-chardir.py` | Check character-direction restoration and unsupported cases |
+| `check-minted-list-spacing.py` | Compare original and patched minted spacing and frames in lists and boxes on both Unicode engines |
 | `tabulary.tex`, `check-tabulary.py` | Check table direction and package load order with both Unicode engines |
 | `multicol-partial.tex` | Preserve one predefined column switch while defining the other |
 | `nested-items.tex` | Compare nested ordinary, Latin, and LTR list geometry |
@@ -96,7 +97,7 @@ option. `cite-natbib.tex` and `examples/cite.tex` additionally require
 Run the column and Tufte checks from the project root with Python 3.
 The inline digit and minted Unicode checks require `pdfminer.six` for glyph
 positions or colors; the XeTeX hyperref check requires `pypdf`.
-The LuaBidi visual comparison requires Pillow:
+The LuaBidi visual comparison and minted list-spacing check require Pillow:
 
 ```sh
 python3 test/checks/check-columns.py
