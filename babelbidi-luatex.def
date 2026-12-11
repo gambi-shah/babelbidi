@@ -20,9 +20,28 @@
 %
 % The current maintainer of this work is Amer Amikhteh.
 
-\ProvidesFile{babelbidi-luatex.def}[2026/11/17 v0.2.2 LuaTeX support for Babelbidi]
+\ProvidesFile{babelbidi-luatex.def}[2026/12/11 v0.2.3 LuaTeX support for Babelbidi]
 
 \makeatletter
+
+\def\bbd@ams@expected@tagbox#1#2{#1{\bbl@eqnodir#2}}
+\def\bbd@ams@install@tagbox{%
+    \def\bbl@ams@tagbox##1##2{%
+        \ifmeasuring@
+            \ifx##1\bbl@ams@lap
+                \hbox{\bbl@eqnodir##2}%
+            \else
+                ##1{\bbl@eqnodir##2}%
+            \fi
+        \else
+            ##1{\bbl@eqnodir##2}%
+        \fi}}
+\AddToHook{begindocument/end}[babelbidi/ams-tag-measure]{%
+    \ifx\bbl@ams@tagbox\bbd@ams@expected@tagbox
+        \ifx\bbl@ams@lap\llap
+            \bbd@ams@install@tagbox
+        \fi
+    \fi}
 
 
 % ------------------------------------------

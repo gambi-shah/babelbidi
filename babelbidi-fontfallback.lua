@@ -19,12 +19,12 @@
 --
 -- This work is maintained by Amer Amikhteh.
 --
--- Version: 0.4.0
--- Date: 2026-10-26
+-- Version: 0.4.1
+-- Date: 2026-12-10
 
 
 
-local F = {relations = {}, contexts = {}, context_ids = {}}
+local F = {relations = {}, contexts = {}, context_ids = {}, fast = {}}
 local glyph, disc, math_node = node.id('glyph'), node.id('disc'), node.id('math')
 
 function F.set(source, targets)
@@ -46,7 +46,7 @@ end
 -- attribute keeps selections distinct even if NFSS substitutes the same
 -- physical source font for different requested weights or sizes. It also
 -- follows the effective font after Babel's automatic onchar mapping.
-function F.capture(source, source_locale)
+function F.capture(source, source_locale, fastkey)
   local routes, key = {source_locale = source_locale}, {source, source_locale or 0}
   for locale, targets in pairs(F.relations) do
     local route = {source = mapped_font(locale, source) or source, targets = {}}
@@ -68,6 +68,29 @@ function F.capture(source, source_locale)
     F.contexts[context], F.context_ids[key] = routes, context
   end
   tex.setattribute(F.attribute, context)
+  if fastkey and fastkey ~= '' then
+    local mappings = {}
+    for locale in pairs(F.relations) do
+      mappings[locale] = mapped_font(locale, source)
+      for _, target in ipairs(F.relations[locale]) do
+        mappings[target] = mapped_font(target, source)
+      end
+    end
+    F.fast[fastkey] = {context = context, mappings = mappings}
+  end
+end
+
+function F.restore(source, fastkey)
+  local cached = F.fast[fastkey]
+  if not cached then
+    tex.setcount('bbd@fontfallback@hit', 0)
+    return
+  end
+  for locale, target in pairs(cached.mappings) do
+    Babel.locale_props[locale]['/' .. source] = target
+  end
+  tex.setattribute(F.attribute, cached.context)
+  tex.setcount('bbd@fontfallback@hit', 1)
 end
 
 function F.process(head)

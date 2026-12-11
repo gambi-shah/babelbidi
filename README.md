@@ -1,4 +1,4 @@
-LaTeX Package: BabelBidi v1.3.2 (2026-12-04)
+LaTeX Package: BabelBidi v1.3.3 (2026-12-11)
 ----------------------------------------
 
 An extension to Babel’s bidirectional support.

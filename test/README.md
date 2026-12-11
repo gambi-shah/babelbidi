@@ -58,6 +58,7 @@ adjustment with XeLaTeX and LuaLaTeX using an isolated temporary
 | `check-listings.py` | Check code order and caption state with all engines and package load orders |
 | `check-logo-scaling.py` | Check engine logo dimensions at several font sizes and graphics styles on all three engines |
 | `check-bidi-engines.py` | Check bidi-specific column order and numbering on all engines |
+| `ams-tag-measure.tex`, `check-ams-tag-measure.py` | Check equation-tag measurements and placement in RTL boxes with both Unicode engines |
 | `check-pdftex-footnote-links.py` | Check pdfTeX footnote links and package load order |
 | `check-xetex-hyperref.py` | Check XeTeX footnote links and both hyperref load orders |
 | `hyperref-pdftex.tex` | Minimal pdfTeX example of a hyperlinked Persian footnote |

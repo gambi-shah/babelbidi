@@ -23,7 +23,7 @@
 % The current maintainer of this work is Amer Amikhteh.
 
 \ProvidesFile{babelbidi-fontfallback.def}
-[2026/10/26 v0.4.0 Language-aware font fallbacks for Babelbidi]
+[2026/12/10 v0.4.1 Language-aware font fallbacks for Babelbidi]
 
 
 \directlua{babelbidi_font_fallback = dofile(kpse.find_file('babelbidi-fontfallback.lua'))}
@@ -93,12 +93,23 @@
     \seq_map_inline:Nn \g__bbd_fallback_targets_seq
     { \bbd@fontfallback@maptarget{##1} }
 }
+\cs_new_protected:Npn \bbd_fontfallback_cachekey:
+{
+    \seq_map_inline:Nn \g__bbd_fallback_targets_seq
+    {
+        \edef\bbd@fontfallback@key{\bbd@fontfallback@key/
+            \rmdefault/\expandafter\meaning\csname bbl@rmdflt@##1\endcsname/
+            \sfdefault/\expandafter\meaning\csname bbl@sfdflt@##1\endcsname/
+            \ttdefault/\expandafter\meaning\csname bbl@ttdflt@##1\endcsname}
+    }
+}
 \ExplSyntaxOff
 
 \makeatletter
 \@onlypreamble\fontfallback
 \newif\ifbbd@fontfallback@mapping
 \newattribute\bbd@fontfallback@context
+\newcount\bbd@fontfallback@hit
 \directlua{babelbidi_font_fallback.attribute =
     luatexbase.registernumber('bbd@fontfallback@context')}
 
@@ -118,15 +129,44 @@
     \ifbbd@fontfallback@mapping\else
         \ifnum\fontid\font>\z@
             \edef\bbd@fontfallback@sourcefont{\fontid\font}%
-            \begingroup
-            \bbd@fontfallback@mappingtrue
-            \let\bbl@mapselect\relax
-            \csname bbd_fontfallback_maptargets:\endcsname
-            \endgroup
-            \directlua{babelbidi_font_fallback.capture(\bbd@fontfallback@sourcefont,
-                \ifcsname bbd@latin@tt@\f@family\endcsname
-                    \the\csname bbl@id@@\csname bbd@latin@tt@\f@family\endcsname\endcsname
-                \else 0\fi)}%
+            \def\bbd@fontfallback@key{}%
+            \def\bbd@fontfallback@standardfams{rm,sf,tt}%
+            \ifx\bbl@font@fams\bbd@fontfallback@standardfams
+                \ifx\bbl@mapdir\bbd@fontcache@mapdir
+                    \begingroup
+                    \edef\bbd@fontfallback@key{\bbd@fontfallback@sourcefont/
+                        \languagename/\the\localeid/\f@encoding/\f@family/
+                        \f@series/\f@shape/\f@size/
+                        \expandafter\meaning\csname bbl@famrst@rm\endcsname/
+                        \expandafter\meaning\csname bbl@famrst@sf\endcsname/
+                        \expandafter\meaning\csname bbl@famrst@tt\endcsname/
+                        \ifcsname bbd@latin@tt@\f@family\endcsname
+                            \csname bbd@latin@tt@\f@family\endcsname
+                        \fi}%
+                    \csname bbd_fontfallback_cachekey:\endcsname
+                    \global\let\bbd@fontfallback@cachekey\bbd@fontfallback@key
+                    \endgroup
+                    \let\bbd@fontfallback@key\bbd@fontfallback@cachekey
+                    \directlua{babelbidi_font_fallback.restore(
+                        \bbd@fontfallback@sourcefont,
+                        "\luaescapestring{\bbd@fontfallback@key}")}%
+                \else
+                    \bbd@fontfallback@hit=0\relax
+                \fi
+            \else
+                \bbd@fontfallback@hit=0\relax
+            \fi
+            \ifnum\bbd@fontfallback@hit=0\relax
+                \begingroup
+                \bbd@fontfallback@mappingtrue
+                \let\bbl@mapselect\relax
+                \csname bbd_fontfallback_maptargets:\endcsname
+                \endgroup
+                \directlua{babelbidi_font_fallback.capture(\bbd@fontfallback@sourcefont,
+                    \ifcsname bbd@latin@tt@\f@family\endcsname
+                        \the\csname bbl@id@@\csname bbd@latin@tt@\f@family\endcsname\endcsname
+                    \else 0\fi, "\luaescapestring{\bbd@fontfallback@key}")}%
+            \fi
         \fi
     \fi
 }

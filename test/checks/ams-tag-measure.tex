@@ -1,0 +1,43 @@
+\ifdefined\LeftTags\PassOptionsToClass{leqno}{article}\fi
+\documentclass[12pt]{article}
+\ifdefined\LateAMS\else\usepackage{amsmath}\fi
+\usepackage[english]{babelbidi}
+\ifdefined\LateAMS\usepackage{amsmath}\fi
+\babelprovide[import,main]{persian}
+\babelfont{rm}{Amiri}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\makeatletter
+\ifdefined\directlua
+  \let\bbdtestplace\place@tag
+  \def\place@tag{%
+    \ifdim\dimexpr\tag@width\row@\relax<1pt
+      \errmessage{Equation tag was measured as zero width}%
+    \fi
+    \bbdtestplace}
+\fi
+\makeatother
+\begin{document}
+\begin{tcolorbox}[width=220pt,breakable]
+\begin{align*}
+  \text{MATHMARKERabcdefghijk}&=x \tag{TAGMARKERlong}
+\end{align*}
+\begin{align}
+  a+b&=c \label{eq:example}\\
+  c+d&=e \tag{استلزام}
+\end{align}
+\begin{alignat*}{1}
+  a+b&=c \tag{نقض مضاعف}\\
+  a-b&=d \tag*{بدون پرانتز}
+\end{alignat*}
+\begin{gather*}
+  a+b=c \tag{تکرار}
+\end{gather*}
+\end{tcolorbox}
+\begin{otherlanguage}{english}
+\begin{align*}
+  a+b&=c \tag{Latin}
+\end{align*}
+\end{otherlanguage}
+\ref{eq:example}
+\end{document}

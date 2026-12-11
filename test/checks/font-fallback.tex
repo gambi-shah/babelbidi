@@ -72,6 +72,16 @@
   \ifnum\bbd@fontcache@hit=1\else\errmessage{Cache count was not set}\fi
 \endgroup
 \ifnum\bbd@fontcache@hit=7\else\errmessage{Cache count leaked from group}\fi
+\ifx\bbl@mapdir\bbd@fontcache@mapdir
+  \begingroup
+    \ttfamily\selectfont
+    \bbd@fontfallback@hit=-1
+    \selectfont
+    \ifnum\bbd@fontfallback@hit=1\else
+      \errmessage{Fallback mapping was not restored from cache}%
+    \fi
+  \endgroup
+\fi
 \makeatother
 \fallbackcheck{\fallbackstate}{JetBrains}{Vazir}
 \fallbackcheck{\latinttfamily\bfseries}{JetBrains}{Vazir}
