@@ -7,6 +7,25 @@
 \begin{document}
 \makeatletter
 \if@RTLmain\else\errmessage{Main direction should be RTL}\fi
+% The main-direction flag must be a real TeX conditional. Consumers may
+% test it with \unless or expl3's \legacy_if:n.
+\unless\if@RTLmain
+  \errmessage{Main direction conditional must support \string\unless}
+\fi
+\begingroup
+  \@RTLmainfalse
+  \unless\if@RTLmain\else
+    \errmessage{Main direction false conditional failed}
+  \fi
+  \@RTLmaintrue
+  \unless\if@RTLmain
+    \errmessage{Main direction true conditional failed}
+  \fi
+\endgroup
+\ExplSyntaxOn
+\legacy_if:nF { @RTLmain }
+  { \errmessage{Main direction legacy conditional failed} }
+\ExplSyntaxOff
 \def\checkltr{\if@RTL\errmessage{Paragraph direction should be LTR}\fi}
 \def\checkrtl{\if@RTL\else\errmessage{Paragraph direction should be RTL}\fi}
 \ifdefined\MainStartsLTR
