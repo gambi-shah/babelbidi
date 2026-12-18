@@ -35,15 +35,20 @@
 
 \providecommand{\bbd@main@dir}{0}
 
-\providecommand{\if@RTLmain}{%
-    \ifnum\bbd@main@dir>\z@
-}
+% Keep the fallback as a genuine TeX conditional. In particular,
+% \unless\if@RTLmain and expl3's \legacy_if:n require a real conditional
+% token; a macro expanding to \ifnum is not sufficient.
+\@ifundefined{if@RTLmain}{%
+    \let\if@RTLmain\iffalse
+}{}
 
 \providecommand{\@RTLmaintrue}{%
+    \global\let\if@RTLmain\iftrue
     \gdef\bbd@main@dir{1}%
 }
 
 \providecommand{\@RTLmainfalse}{%
+    \global\let\if@RTLmain\iffalse
     \gdef\bbd@main@dir{0}%
 }
 
