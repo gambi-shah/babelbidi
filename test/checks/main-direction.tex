@@ -1,12 +1,55 @@
 % Compile with all three engines; define \MainStartsLTR to switch the
 % paragraph direction after selecting an RTL main direction.
 \documentclass{article}
+\ifdefined\PreloadedBidi
+  \usepackage[english,bidi=bidi-r]{babel}
+  \makeatletter
+  \let\savedRTLmaintrue\@RTLmaintrue
+  \let\savedRTLmainfalse\@RTLmainfalse
+  \makeatother
+\fi
 \usepackage[english]{babelbidi}
+\ifdefined\PreloadedBidi
+  \makeatletter
+  \ifx\savedRTLmaintrue\@RTLmaintrue\else
+    \errmessage{Existing RTL main setter was replaced}
+  \fi
+  \ifx\savedRTLmainfalse\@RTLmainfalse\else
+    \errmessage{Existing LTR main setter was replaced}
+  \fi
+  \makeatother
+\fi
 \setRTLmain
 \ifdefined\MainStartsLTR\setLTR\fi
 \begin{document}
 \makeatletter
 \if@RTLmain\else\errmessage{Main direction should be RTL}\fi
+\ifnum\bbd@main@dir=1\else\errmessage{Numeric main direction should be RTL}\fi
+% The main-direction flag must be a real TeX conditional. Consumers may
+% test it with \unless or expl3's \legacy_if:n.
+\unless\if@RTLmain
+  \errmessage{Main direction conditional must support \string\unless}
+\fi
+\begingroup
+  \@RTLmainfalse
+  \ifnum\bbd@main@dir=0\else\errmessage{Numeric main direction should be LTR}\fi
+  \ExplSyntaxOn
+  \legacy_if:nT { @RTLmain }
+    { \errmessage{False legacy conditional failed} }
+  \ExplSyntaxOff
+  \unless\if@RTLmain\else
+    \errmessage{Main direction false conditional failed}
+  \fi
+  \@RTLmaintrue
+  \ifnum\bbd@main@dir=1\else\errmessage{Numeric main direction should be RTL}\fi
+  \unless\if@RTLmain
+    \errmessage{Main direction true conditional failed}
+  \fi
+\endgroup
+\ExplSyntaxOn
+\legacy_if:nF { @RTLmain }
+  { \errmessage{Main direction legacy conditional failed} }
+\ExplSyntaxOff
 \def\checkltr{\if@RTL\errmessage{Paragraph direction should be LTR}\fi}
 \def\checkrtl{\if@RTL\else\errmessage{Paragraph direction should be RTL}\fi}
 \ifdefined\MainStartsLTR

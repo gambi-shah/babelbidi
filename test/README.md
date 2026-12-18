@@ -52,7 +52,7 @@ adjustment with XeLaTeX and LuaLaTeX using an isolated temporary
 | `nested-items.tex` | Compare nested ordinary, Latin, and LTR list geometry |
 | `bidi-xetex.tex` | Shared bidi interfaces and edge cases on XeLaTeX |
 | `bidi-shared.tex` | Bidi-specific interfaces exercised with all three engines |
-| `main-direction.tex` | RTL main direction and subsequent paragraph selection |
+| `main-direction.tex` | RTL main direction, numeric state, and TeX/expl3 conditional compatibility |
 | `inline-digits.tex`, `check-inline-digits.py` | Check physical digit positions and direction state in nested blocks and TikZ nodes |
 | `listings-direction.tex` | Listing captions, titles, and code in an RTL block |
 | `check-listings.py` | Check code order and caption state with all engines and package load orders |
@@ -133,6 +133,16 @@ reproducing luabidi's reversal. The check verifies that improvement and compares
 the remaining rendered areas against luabidi.
 
 Write generated PDFs and auxiliary files to a temporary directory.
+
+Compile `test/checks/main-direction.tex` with LuaLaTeX, XeLaTeX, and pdfLaTeX.
+With XeLaTeX, also define `\PreloadedBidi` before inputting the file to check
+that previously loaded bidi setters are preserved:
+
+```sh
+output_dir="$(mktemp -d /tmp/babelbidi-main-direction-XXXXXX)"
+xelatex -interaction=nonstopmode -halt-on-error -output-directory="$output_dir" \
+  '\def\PreloadedBidi{1}\input{test/checks/main-direction.tex}'
+```
 
 Compile `test/checks/aliases.tex` with both XeLaTeX and LuaLaTeX. It checks the handling
 of pre-existing direction aliases.

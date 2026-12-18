@@ -33,19 +33,22 @@
 \providecommand{\@RTLtrue}{\chardef\bbl@thetextdir\@ne}
 \providecommand{\@RTLfalse}{\chardef\bbl@thetextdir\z@}
 
-\providecommand{\bbd@main@dir}{0}
-
-\providecommand{\if@RTLmain}{%
-    \ifnum\bbd@main@dir>\z@
-}
+% Keep the fallback as a genuine TeX conditional. In particular,
+% \unless\if@RTLmain and expl3's \legacy_if:n require a real conditional
+% token; a macro expanding to \ifnum is not sufficient.
+\@ifundefined{if@RTLmain}{%
+    \let\if@RTLmain\iffalse
+}{}
 
 \providecommand{\@RTLmaintrue}{%
-    \gdef\bbd@main@dir{1}%
+    \global\let\if@RTLmain\iftrue
 }
 
 \providecommand{\@RTLmainfalse}{%
-    \gdef\bbd@main@dir{0}%
+    \global\let\if@RTLmain\iffalse
 }
+
+\providecommand{\bbd@main@dir}{\if@RTLmain 1\else 0\fi}
 
 \AddToHook{begindocument}{%
     \ifnum\bbl@thetextdir>\z@
