@@ -52,7 +52,7 @@ adjustment with XeLaTeX and LuaLaTeX using an isolated temporary
 | `nested-items.tex` | Compare nested ordinary, Latin, and LTR list geometry |
 | `bidi-xetex.tex` | Shared bidi interfaces and edge cases on XeLaTeX |
 | `bidi-shared.tex` | Bidi-specific interfaces exercised with all three engines |
-| `main-direction.tex` | RTL main direction and subsequent paragraph selection |
+| `main-direction.tex` | RTL main direction, paragraph selection, and TeX/expl3 conditional compatibility |
 | `inline-digits.tex`, `check-inline-digits.py` | Check physical digit positions and direction state in nested blocks and TikZ nodes |
 | `listings-direction.tex` | Listing captions, titles, and code in an RTL block |
 | `check-listings.py` | Check code order and caption state with all engines and package load orders |
